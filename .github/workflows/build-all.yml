@@ -21,18 +21,30 @@ jobs:
         with:
           name: ComicHut-v80-linux-x86_64
           path: target/release/comichut
-
   build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install pkg-config and dav1d
+        shell: pwsh
+        run: |
+          choco install pkgconfiglite -y
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install dav1d:x64-windows
+          echo "PKG_CONFIG_PATH=$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\lib\pkgconfig" >> $env:GITHUB_ENV
       - name: Build release
         run: cargo build --release
+      - name: Bundle dav1d.dll
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-win | Out-Null
+          Copy-Item target\release\comichut.exe dist-win\
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\bin\dav1d*.dll" dist-win\ -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: ComicHut-v80-windows-x86_64
-          path: target/release/comichut.exe
+          path: dist-win/*
+
 
   build-macos:
     strategy:

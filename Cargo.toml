@@ -1,0 +1,37 @@
+[package]
+name = "comichut"
+version = "0.3.1"
+edition = "2021"
+description = "ComicHut desktop app for Manga, Anime, and Movies/Series"
+license = "Apache-2.0"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+regex = "1"
+zip = { version = "2", default-features = false, features = ["deflate", "deflate64", "lzma"] }
+tar = { version = "0.4", default-features = false }
+rar-reader = "0.1"
+sevenz-rust2 = { version = "0.28", default-features = false, features = ["bzip2", "deflate", "lz4", "ppmd"] }
+eframe = { version = "0.29", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "avif-native", "bmp", "ico", "tiff", "pnm", "qoi", "tga"] }
+serde_json = "1"
+flate2 = "1"
+rhai = "1"
+url = "2"
+
+# Windows uses the OS TLS stack (SChannel); Linux uses rustls so no system OpenSSL is required.
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "2", default-features = false, features = ["native-tls", "gzip"] }
+comic-translate-core = { path = "translate-core", default-features = false, features = ["dml"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+comic-translate-core = { path = "translate-core", default-features = false }
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["tls", "gzip"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

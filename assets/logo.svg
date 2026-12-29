@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>ComicHut Logo</title>
+  <defs>
+    <!-- Bottom Hanging Tails -->
+    <linearGradient id="tailLeftOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c429c"/>
+      <stop offset="50%" stop-color="#6971e0"/>
+      <stop offset="100%" stop-color="#5860d0"/>
+    </linearGradient>
+    <linearGradient id="tailLeftShadow" x1="15%" y1="0%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#272b72" stop-opacity="0.9"/>
+      <stop offset="65%" stop-color="#434ab2" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#626ad9" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="tailRightOuter" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c429c"/>
+      <stop offset="50%" stop-color="#6971e0"/>
+      <stop offset="100%" stop-color="#5860d0"/>
+    </linearGradient>
+    <linearGradient id="tailRightShadow" x1="85%" y1="0%" x2="10%" y2="95%">
+      <stop offset="0%" stop-color="#272b72" stop-opacity="0.9"/>
+      <stop offset="65%" stop-color="#434ab2" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#626ad9" stop-opacity="0.1"/>
+    </linearGradient>
+
+    <!-- Inner Folded Flaps -->
+    <linearGradient id="flapLeftBase" x1="10%" y1="15%" x2="95%" y2="90%">
+      <stop offset="0%" stop-color="#383e96"/>
+      <stop offset="50%" stop-color="#5a62cc"/>
+      <stop offset="100%" stop-color="#8790f0"/>
+    </linearGradient>
+    <linearGradient id="flapLeftCrease" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2f7a" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#484fb8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#626ad8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="flapLeftLight" x1="25%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#6b73dc"/>
+      <stop offset="55%" stop-color="#868ff0"/>
+      <stop offset="100%" stop-color="#a5aff9"/>
+    </linearGradient>
+    <linearGradient id="flapRightBase" x1="90%" y1="15%" x2="5%" y2="90%">
+      <stop offset="0%" stop-color="#383e96"/>
+      <stop offset="50%" stop-color="#5a62cc"/>
+      <stop offset="100%" stop-color="#8790f0"/>
+    </linearGradient>
+    <linearGradient id="flapRightCrease" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2a2f7a" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#484fb8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#626ad8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="flapRightLight" x1="75%" y1="0%" x2="15%" y2="100%">
+      <stop offset="0%" stop-color="#6b73dc"/>
+      <stop offset="55%" stop-color="#868ff0"/>
+      <stop offset="100%" stop-color="#a5aff9"/>
+    </linearGradient>
+
+    <!-- Right Upper Ribbon (behind top diamond) -->
+    <linearGradient id="rightBandBase" x1="10%" y1="0%" x2="95%" y2="95%">
+      <stop offset="0%" stop-color="#454cb0"/>
+      <stop offset="48%" stop-color="#6870de"/>
+      <stop offset="100%" stop-color="#868ff5"/>
+    </linearGradient>
+    <linearGradient id="rightBandTopFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5860c4"/>
+      <stop offset="100%" stop-color="#818aef"/>
+    </linearGradient>
+    <linearGradient id="rightBandUnderShadow" x1="0%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#272c74" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#434ab0" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#666ed8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rightOuterEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c84eb"/>
+      <stop offset="58%" stop-color="#9ca5fb"/>
+      <stop offset="100%" stop-color="#828bf2"/>
+    </linearGradient>
+
+    <!-- Left Upper Ribbon (front plane) -->
+    <linearGradient id="leftBandBase" x1="0%" y1="10%" x2="100%" y2="80%">
+      <stop offset="0%" stop-color="#9ca6f7"/>
+      <stop offset="42%" stop-color="#858feb"/>
+      <stop offset="100%" stop-color="#6d76de"/>
+    </linearGradient>
+    <linearGradient id="leftBandTopSheen" x1="90%" y1="0%" x2="10%" y2="100%">
+      <stop offset="0%" stop-color="#dce2ff"/>
+      <stop offset="45%" stop-color="#a5aff8"/>
+      <stop offset="100%" stop-color="#7f88ea"/>
+    </linearGradient>
+    <linearGradient id="leftBandLowerFacet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7a84ec"/>
+      <stop offset="60%" stop-color="#6b74e2"/>
+      <stop offset="100%" stop-color="#8c95ef"/>
+    </linearGradient>
+    <linearGradient id="leftOuterEdge" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8892f0"/>
+      <stop offset="55%" stop-color="#a7b0fd"/>
+      <stop offset="100%" stop-color="#8790f2"/>
+    </linearGradient>
+
+    <!-- Top Center Diamond -->
+    <linearGradient id="diamondTop" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#dbe2ff"/>
+      <stop offset="50%" stop-color="#c3ccff"/>
+      <stop offset="100%" stop-color="#aeb9fc"/>
+    </linearGradient>
+    <linearGradient id="diamondBottom" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#a1acfa"/>
+      <stop offset="100%" stop-color="#8b96eb"/>
+    </linearGradient>
+
+    <!-- Crisp Edge Rim Highlight -->
+    <linearGradient id="rimHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2f5ff" stop-opacity="0.92"/>
+      <stop offset="50%" stop-color="#cbd4ff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#99a4f8" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. BOTTOM HANGING TAILS -->
+  <g id="bottom-tails">
+    <!-- Left tail -->
+    <polygon points="78,371 188,430 78,489" fill="url(#tailLeftOuter)"/>
+    <polygon points="78,371 188,430 124,414" fill="url(#tailLeftShadow)"/>
+    <polygon points="124,414 188,430 78,489" fill="#3a4096" opacity="0.46"/>
+    <polygon points="78,371 124,414 78,489" fill="#8e97f8" opacity="0.34"/>
+
+    <!-- Right tail -->
+    <polygon points="434,371 324,430 434,489" fill="url(#tailRightOuter)"/>
+    <polygon points="434,371 324,430 388,414" fill="url(#tailRightShadow)"/>
+    <polygon points="388,414 324,430 434,489" fill="#3a4096" opacity="0.46"/>
+    <polygon points="434,371 388,414 434,489" fill="#8e97f8" opacity="0.34"/>
+  </g>
+
+  <!-- 2. INNER FOLDED FLAPS -->
+  <g id="inner-flaps">
+    <!-- Left inner flap -->
+    <polygon points="15,336 147,256 188,281 188,430" fill="url(#flapLeftBase)"/>
+    <polygon points="15,336 96,287 120,336" fill="url(#flapLeftCrease)"/>
+    <polygon points="96,287 147,256 188,281 120,336" fill="#5961c6" opacity="0.56"/>
+    <polygon points="120,336 188,281 188,430" fill="url(#flapLeftLight)" opacity="0.92"/>
+    <polygon points="15,336 120,336 188,430" fill="#646cda" opacity="0.62"/>
+    <polyline points="188,281 188,430 15,336" fill="none" stroke="#c7cfff" stroke-opacity="0.42" stroke-width="1.2"/>
+
+    <!-- Right inner flap -->
+    <polygon points="497,336 365,256 324,281 324,430" fill="url(#flapRightBase)"/>
+    <polygon points="497,336 416,287 392,336" fill="url(#flapRightCrease)"/>
+    <polygon points="416,287 365,256 324,281 392,336" fill="#5961c6" opacity="0.56"/>
+    <polygon points="392,336 324,281 324,430" fill="url(#flapRightLight)" opacity="0.92"/>
+    <polygon points="497,336 392,336 324,430" fill="#646cda" opacity="0.62"/>
+    <polyline points="324,281 324,430 497,336" fill="none" stroke="#c7cfff" stroke-opacity="0.42" stroke-width="1.2"/>
+  </g>
+
+  <!-- 3. RIGHT UPPER RIBBON (BEHIND TOP DIAMOND) -->
+  <g id="right-ribbon">
+    <polygon points="256,21 497,173 497,336 256,188" fill="url(#rightBandBase)"/>
+    <polygon points="256,21 428,130 343,134" fill="url(#rightBandTopFacet)" opacity="0.8"/>
+    <polygon points="343,134 428,130 497,173 416,225" fill="#7780e8" opacity="0.68"/>
+    <polygon points="343,134 416,225 365,256 256,188" fill="#5961c9" opacity="0.58"/>
+    <polygon points="497,173 497,336 416,225" fill="url(#rightOuterEdge)" opacity="0.82"/>
+    <polygon points="416,225 497,336 365,256" fill="#6f77e8" opacity="0.88"/>
+    <polygon points="256,188 343,134 378,162 288,208" fill="url(#rightBandUnderShadow)"/>
+    <polyline points="256,21 497,173 497,336 256,188" fill="none" stroke="#b5bfff" stroke-opacity="0.38" stroke-width="1.2"/>
+  </g>
+
+  <!-- 4. LEFT UPPER RIBBON (FRONT PLANE) -->
+  <g id="left-ribbon">
+    <polygon points="15,173 256,21 343,134 256,188 15,336" fill="url(#leftBandBase)"/>
+    <polygon points="15,173 256,21 169,134" fill="url(#leftBandTopSheen)" opacity="0.92"/>
+    <polygon points="15,173 169,134 96,225" fill="#8892f0" opacity="0.72"/>
+    <polygon points="169,134 256,188 147,256 96,225" fill="#7983e6" opacity="0.78"/>
+    <polygon points="15,173 96,225 15,336" fill="url(#leftOuterEdge)" opacity="0.86"/>
+    <polygon points="96,225 147,256 15,336" fill="url(#leftBandLowerFacet)" opacity="0.88"/>
+    <line x1="15" y1="336" x2="256" y2="188" stroke="#d4dcff" stroke-opacity="0.68" stroke-width="1.6"/>
+    <line x1="15" y1="173" x2="256" y2="21" stroke="url(#rimHighlight)" stroke-width="1.8"/>
+  </g>
+
+  <!-- 5. TOP CENTER DIAMOND FOLD -->
+  <g id="top-diamond">
+    <path d="M 256,21 L 343,134 Q 256,125 169,134 Z" fill="url(#diamondTop)"/>
+    <path d="M 169,134 Q 256,125 343,134 L 256,188 Z" fill="url(#diamondBottom)"/>
+    <polygon points="256,21 343,134 256,188 169,134" fill="none" stroke="url(#rimHighlight)" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="256,21 343,134 256,188" fill="none" stroke="#eef2ff" stroke-opacity="0.82" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+</svg>

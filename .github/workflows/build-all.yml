@@ -37,11 +37,14 @@ jobs:
           echo "PKG_CONFIG_PATH=$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\lib\pkgconfig" >> $env:GITHUB_ENV
       - name: Build release
         run: cargo build --release
-      - name: Bundle dav1d.dll
+      - name: Bundle runtime DLLs
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null
           Copy-Item target\release\comichut.exe dist-win\
+          Copy-Item target\release\*.dll dist-win\ -ErrorAction SilentlyContinue
+          Copy-Item target\release\deps\DirectML.dll dist-win\ -ErrorAction SilentlyContinue
+          Copy-Item target\release\deps\onnxruntime*.dll dist-win\ -ErrorAction SilentlyContinue
           Copy-Item "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\bin\dav1d*.dll" dist-win\ -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:

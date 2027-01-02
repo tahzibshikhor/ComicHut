@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-// ---------------------------------------------------------------- Linux dlopen FFI
+// ---------------------------------------------------------------- Dynamic library FFI (Linux / macOS / Windows)
 
 #[cfg(unix)]
 extern "C" {
@@ -22,9 +22,22 @@ extern "C" {
     fn setlocale(category: c_int, locale: *const c_char) -> *const c_char;
 }
 
+#[cfg(windows)]
+extern "system" {
+    fn LoadLibraryA(lp_lib_file_name: *const c_char) -> *mut c_void;
+    fn GetProcAddress(h_module: *mut c_void, lp_proc_name: *const c_char) -> *mut c_void;
+}
+
+#[cfg(windows)]
+extern "C" {
+    fn setlocale(category: c_int, locale: *const c_char) -> *const c_char;
+}
+
 #[cfg(unix)]
 const RTLD_LAZY: c_int = 1;
-#[cfg(unix)]
+#[cfg(any(target_os = "macos", windows))]
+const LC_NUMERIC: c_int = 4;
+#[cfg(all(unix, not(target_os = "macos")))]
 const LC_NUMERIC: c_int = 1;
 
 // ---------------------------------------------------------------- libmpv C types & constants
@@ -128,42 +141,88 @@ unsafe impl Sync for MpvApi {}
 // Intentionally never dlclose() libmpv.so: libmpv/FFmpeg/libass/PipeWire keep global TLS & thread state.
 static MPV_API_CACHE: OnceLock<Result<MpvApi, String>> = OnceLock::new();
 
-#[cfg(unix)]
 fn candidate_libmpv_paths() -> Vec<String> {
     let mut paths = Vec::new();
-    // Prefer the host system's libmpv first so it matches the host's FFmpeg/PipeWire/ALSA ABI cleanly.
-    for sys in [
-        "libmpv.so.2",
-        "/usr/lib/libmpv.so.2",
-        "/usr/lib/x86_64-linux-gnu/libmpv.so.2",
-        "/usr/lib64/libmpv.so.2",
-        "libmpv.so.1",
-        "libmpv.so",
-    ] {
-        paths.push(sys.to_string());
-    }
-    // Fall back to AppImage-bundled libmpv if host does not have libmpv installed.
-    if let Ok(appdir) = std::env::var("APPDIR") {
-        let base = PathBuf::from(&appdir);
-        for rel in [
-            "usr/lib/mpv/libmpv.so.2",
-            "usr/lib/mpv/libmpv.so.1",
-            "usr/lib/mpv/libmpv.so",
-            "usr/lib/libmpv.so.2",
-            "usr/lib/libmpv.so.1",
+    #[cfg(target_os = "macos")]
+    {
+        for sys in [
+            "/opt/homebrew/lib/libmpv.2.dylib",
+            "/opt/homebrew/lib/libmpv.dylib",
+            "/usr/local/lib/libmpv.2.dylib",
+            "/usr/local/lib/libmpv.dylib",
+            "libmpv.2.dylib",
+            "libmpv.dylib",
         ] {
-            let p = base.join(rel);
-            if p.is_file() {
-                paths.push(p.to_string_lossy().into_owned());
+            paths.push(sys.to_string());
+        }
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                for rel in [
+                    "../Frameworks/libmpv.2.dylib",
+                    "../Frameworks/libmpv.dylib",
+                    "libmpv.2.dylib",
+                    "libmpv.dylib",
+                ] {
+                    let p = dir.join(rel);
+                    if p.is_file() {
+                        paths.push(p.to_string_lossy().into_owned());
+                    }
+                }
             }
         }
     }
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            for rel in ["../lib/mpv/libmpv.so.2", "../lib/libmpv.so.2", "libmpv.so.2"] {
-                let p = dir.join(rel);
+    #[cfg(windows)]
+    {
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                for rel in ["libmpv-2.dll", "mpv-2.dll", "libmpv.dll", "mpv-1.dll"] {
+                    let p = dir.join(rel);
+                    if p.is_file() {
+                        paths.push(p.to_string_lossy().into_owned());
+                    }
+                }
+            }
+        }
+        for sys in ["libmpv-2.dll", "mpv-2.dll", "libmpv.dll", "mpv-1.dll"] {
+            paths.push(sys.to_string());
+        }
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        // Prefer the host system's libmpv first so it matches the host's FFmpeg/PipeWire/ALSA ABI cleanly.
+        for sys in [
+            "libmpv.so.2",
+            "/usr/lib/libmpv.so.2",
+            "/usr/lib/x86_64-linux-gnu/libmpv.so.2",
+            "/usr/lib64/libmpv.so.2",
+            "libmpv.so.1",
+            "libmpv.so",
+        ] {
+            paths.push(sys.to_string());
+        }
+        // Fall back to AppImage-bundled libmpv if host does not have libmpv installed.
+        if let Ok(appdir) = std::env::var("APPDIR") {
+            let base = PathBuf::from(&appdir);
+            for rel in [
+                "usr/lib/mpv/libmpv.so.2",
+                "usr/lib/mpv/libmpv.so.1",
+                "usr/lib/mpv/libmpv.so",
+                "usr/lib/libmpv.so.2",
+                "usr/lib/libmpv.so.1",
+            ] {
+                let p = base.join(rel);
                 if p.is_file() {
                     paths.push(p.to_string_lossy().into_owned());
+                }
+            }
+        }
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                for rel in ["../lib/mpv/libmpv.so.2", "../lib/libmpv.so.2", "libmpv.so.2"] {
+                    let p = dir.join(rel);
+                    if p.is_file() {
+                        paths.push(p.to_string_lossy().into_owned());
+                    }
                 }
             }
         }
@@ -171,22 +230,22 @@ fn candidate_libmpv_paths() -> Vec<String> {
     paths
 }
 
-#[cfg(unix)]
 unsafe fn load_sym<T>(lib: *mut c_void, name: &str) -> Result<T, String> {
     let c = CString::new(name).map_err(|e| e.to_string())?;
+    #[cfg(unix)]
     let ptr = dlsym(lib, c.as_ptr());
+    #[cfg(windows)]
+    let ptr = GetProcAddress(lib, c.as_ptr());
     if ptr.is_null() {
         return Err(format!("missing libmpv symbol: {name}"));
     }
     Ok(std::mem::transmute_copy(&ptr))
 }
 
-#[cfg(unix)]
 fn load_mpv_api() -> Result<MpvApi, String> {
     MPV_API_CACHE.get_or_init(load_mpv_api_inner).clone()
 }
 
-#[cfg(unix)]
 fn load_mpv_api_inner() -> Result<MpvApi, String> {
     unsafe {
         // libmpv strictly requires LC_NUMERIC="C" before mpv_create()
@@ -196,7 +255,10 @@ fn load_mpv_api_inner() -> Result<MpvApi, String> {
         let mut handle: *mut c_void = ptr::null_mut();
         for cand in candidate_libmpv_paths() {
             if let Ok(c) = CString::new(cand.as_str()) {
+                #[cfg(unix)]
                 let h = dlopen(c.as_ptr(), RTLD_LAZY);
+                #[cfg(windows)]
+                let h = LoadLibraryA(c.as_ptr());
                 if !h.is_null() {
                     handle = h;
                     break;
@@ -204,6 +266,17 @@ fn load_mpv_api_inner() -> Result<MpvApi, String> {
             }
         }
         if handle.is_null() {
+            #[cfg(windows)]
+            return Err(
+                "libmpv-2.dll / mpv-2.dll not found. Place mpv-2.dll beside comichut.exe or enable External Player in Settings."
+                    .to_string(),
+            );
+            #[cfg(target_os = "macos")]
+            return Err(
+                "libmpv.2.dylib not found. Install mpv via Homebrew (`brew install mpv`) or enable External Player in Settings."
+                    .to_string(),
+            );
+            #[cfg(all(unix, not(target_os = "macos")))]
             return Err(
                 "libmpv.so.2 not found. Install mpv (e.g. `sudo pacman -S mpv`) or rebuild the AppImage with mpv installed."
                     .to_string(),
@@ -330,12 +403,6 @@ pub struct EmbeddedMpvPlayer {
 
 impl EmbeddedMpvPlayer {
     pub fn start(ctx: egui::Context) -> Result<Self, String> {
-        #[cfg(not(unix))]
-        {
-            let _ = ctx;
-            return Err("Embedded libmpv is currently supported on Linux only".to_string());
-        }
-        #[cfg(unix)]
         {
             let api = load_mpv_api()?;
             let (cmd_tx, cmd_rx) = std::sync::mpsc::channel::<PlayerCmd>();
@@ -1148,14 +1215,41 @@ pub fn launch_external_player(
     };
 
     let try_mpv = || -> Option<Result<String, String>> {
-        if has_working_cmd("mpv", &["--version"]) {
-            let mut cmd = clean_external_cmd("mpv");
-            apply_mpv_args(&mut cmd, "--");
-            return Some(
-                cmd.spawn()
-                    .map(|_| "Opened stream in external MPV".to_string())
-                    .map_err(|e| format!("Failed to start MPV: {e}")),
-            );
+        let mut mpv_bins: Vec<String> = vec!["mpv".to_string()];
+        #[cfg(target_os = "macos")]
+        {
+            mpv_bins.push("/opt/homebrew/bin/mpv".to_string());
+            mpv_bins.push("/usr/local/bin/mpv".to_string());
+        }
+        #[cfg(windows)]
+        {
+            if let Ok(exe) = std::env::current_exe() {
+                if let Some(dir) = exe.parent() {
+                    let p = dir.join("mpv.exe");
+                    if p.is_file() {
+                        mpv_bins.insert(0, p.to_string_lossy().into_owned());
+                    }
+                }
+            }
+            for p in [
+                r"C:\Program Files\mpv\mpv.exe",
+                r"C:\Program Files (x86)\mpv\mpv.exe",
+            ] {
+                if std::path::Path::new(p).is_file() {
+                    mpv_bins.push(p.to_string());
+                }
+            }
+        }
+        for bin in mpv_bins {
+            if has_working_cmd(&bin, &["--version"]) {
+                let mut cmd = clean_external_cmd(&bin);
+                apply_mpv_args(&mut cmd, "--");
+                return Some(
+                    cmd.spawn()
+                        .map(|_| "Opened stream in external MPV".to_string())
+                        .map_err(|e| format!("Failed to start MPV: {e}")),
+                );
+            }
         }
         if has_working_cmd("celluloid", &["--version"]) {
             let mut cmd = clean_external_cmd("celluloid");
@@ -1180,8 +1274,24 @@ pub fn launch_external_player(
     };
 
     let try_vlc = || -> Option<Result<String, String>> {
-        if has_working_cmd("vlc", &["--version"]) {
-            let mut cmd = clean_external_cmd("vlc");
+        let mut vlc_bins: Vec<String> = vec!["vlc".to_string()];
+        #[cfg(target_os = "macos")]
+        {
+            vlc_bins.push("/Applications/VLC.app/Contents/MacOS/VLC".to_string());
+        }
+        #[cfg(windows)]
+        {
+            for p in [
+                r"C:\Program Files\VideoLAN\VLC\vlc.exe",
+                r"C:\Program Files (x86)\VideoLAN\VLC\vlc.exe",
+            ] {
+                if std::path::Path::new(p).is_file() {
+                    vlc_bins.push(p.to_string());
+                }
+            }
+        }
+        if let Some(vlc_bin) = vlc_bins.into_iter().find(|b| has_working_cmd(b, &["--version"])) {
+            let mut cmd = clean_external_cmd(&vlc_bin);
             cmd.arg(format!(":http-user-agent={EXT_UA}"));
             if !stream.referer.is_empty() {
                 cmd.arg(format!("--http-referrer={}", stream.referer));

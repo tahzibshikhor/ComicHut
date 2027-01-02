@@ -156,12 +156,6 @@ pub(crate) fn agent() -> Result<ureq::Agent, String> {
         .get_or_init(|| {
             // ureq's native-tls feature is opt-in: it uses the OS certificate store (SChannel on Windows).
             let builder = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(12));
-            #[cfg(windows)]
-            let builder = {
-                let tls = ureq::native_tls::TlsConnector::new()
-                    .map_err(|e| format!("TLS init failed: {e}"))?;
-                builder.tls_connector(std::sync::Arc::new(tls))
-            };
             Ok(builder
                 .timeout(Duration::from_secs(120))
                 .max_idle_connections(40)
